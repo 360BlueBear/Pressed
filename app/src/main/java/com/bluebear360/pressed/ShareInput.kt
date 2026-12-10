@@ -71,7 +71,7 @@ class ShareInput(
                 plural(items.count { it is Item.TextFile }, "text file", "text files"),
             )
             val baseName = when {
-                items.size == 1 -> itemName(items[0])?.substringBeforeLast('.')
+                items.size == 1 -> items[0].displayName()?.substringBeforeLast('.')
                 else -> subject
             }
             val summary = "Ready to make a PDF from " + parts.joinToString(", ") +
@@ -146,13 +146,6 @@ class ShareInput(
                 null
             }
             return fromProvider ?: uri.lastPathSegment
-        }
-
-        private fun itemName(item: Item): String? = when (item) {
-            is Item.Image -> item.name
-            is Item.Pdf -> item.name
-            is Item.TextFile -> item.name
-            is Item.PlainText -> null
         }
 
         private fun plural(count: Int, one: String, many: String): String? = when (count) {

@@ -23,4 +23,18 @@
     <string name="web_hint">In the print screen, tap the printer name at the top and choose \"Save as PDF\", then tap the PDF button. Tap Done when you\'re finished.</string>
     <string name="no_viewer">No app on this phone can open PDFs.</string>
     <string name="share_failed">Couldn\'t share the PDF.</string>
+    <string name="sort_pages">Sort pages</string>
+    <string name="sort_prompt_title">Sort the pages first?</string>
+    <string name="sort_prompt_body">You shared %1$d files. Each one becomes pages in the PDF, in this order. Want to change the order before Pressed makes it?</string>
+    <string name="keep_order">Keep this order</string>
+    <string name="dont_ask">Don\'t ask again</string>
+    <string name="sort_hint">Use the arrows to move files up or down. The PDF follows this order, top to bottom.</string>
+    <string name="sort_by_name">Sort by name</string>
+    <string name="reverse">Reverse</string>
+    <string name="sort_done">Done sorting</string>
+    <string name="sort_done_create">Create PDF in this order</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="ask_to_sort">Ask to sort pages when I share several files</string>
+    <string name="sorted_summary">%1$s\n\nPage order: %2$s</string>
 </resources>

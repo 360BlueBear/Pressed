@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.RadioGroup
 
 /** The home screen: how to use Pressed, the page size, and a file picker. */
@@ -21,8 +22,14 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // The page size may have been changed on the share screen.
-        findViewById<RadioGroup>(R.id.page_size).bindPageSize(Prefs(this))
+        // Settings may have been changed on the share screen.
+        val prefs = Prefs(this)
+        findViewById<RadioGroup>(R.id.page_size).bindPageSize(prefs)
+        findViewById<CheckBox>(R.id.ask_sort).apply {
+            setOnCheckedChangeListener(null)
+            isChecked = prefs.askToSort
+            setOnCheckedChangeListener { _, checked -> prefs.askToSort = checked }
+        }
     }
 
     private fun pickFiles() {

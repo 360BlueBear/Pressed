@@ -19,6 +19,11 @@ few photos, a text file, some text, a PDF or a web link to **Pressed**, tap
 
 Page size is Letter or A4, set on the home screen or the share screen.
 
+When you share more than one file, Pressed asks whether to sort them first.
+The sorting screen shows each file with a thumbnail and up/down arrows, plus
+**Sort by name** and **Reverse**. You can also tap **Sort pages** any time
+before creating the PDF, and turn the question off on the home screen.
+
 ## Install it on your phone
 
 Every push to `main` builds the app and publishes it as the **latest**

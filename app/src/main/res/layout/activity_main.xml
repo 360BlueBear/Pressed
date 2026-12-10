@@ -59,6 +59,15 @@
 
         <include layout="@layout/page_size_group" />
 
+        <CheckBox
+            android:id="@+id/ask_sort"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="48dp"
+            android:text="@string/ask_to_sort"
+            android:textSize="16sp" />
+
         <Button
             android:id="@+id/pick"
             android:layout_width="match_parent"
