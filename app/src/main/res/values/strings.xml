@@ -2,39 +2,109 @@
     <string name="app_name">Pressed</string>
     <string name="share_label">Pressed</string>
     <string name="tagline">Share anything to turn it into a PDF.</string>
-    <string name="how_title">How to use it</string>
-    <string name="how_body">1. In any app, tap Share.\n2. Choose Pressed.\n3. Tap Create PDF, then pick where to save it.\n\nYou can also choose files from your phone below.</string>
+
+    <!-- Home -->
+    <string name="choose_photos">Photos</string>
+    <string name="choose_files">Files</string>
+    <string name="how_title">How it works</string>
+    <string name="step_1">In any app, tap Share and choose Pressed.</string>
+    <string name="step_2">Arrange, rotate or remove pages.</string>
+    <string name="step_3">Tap Create PDF, check the preview, and save.</string>
+    <string name="recent">Recent PDFs</string>
+    <string name="recent_empty">PDFs you save will show up here.</string>
+    <string name="open_recent">Open %1$s</string>
+    <string name="share_recent">Share %1$s</string>
+    <string name="recent_missing">That PDF was moved or deleted.</string>
+    <string name="settings">Settings</string>
+    <string name="default_page_size">Page size</string>
+    <string name="ask_to_sort">Ask to check the page order before creating a PDF</string>
+    <string name="quick_save">Quick save</string>
+    <string name="quick_save_off">Off. Pressed asks where to save each PDF.</string>
+    <string name="quick_save_on">PDFs save straight to \"%1$s\" with one tap.</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="change_folder">Change folder</string>
+    <string name="turn_off">Turn off</string>
+    <string name="folder_not_allowed">Pressed can\'t save to that folder. Try another one.</string>
+    <string name="supported">Works with photos, text, PDFs and web links. Office files open in your document app, where you can print them to PDF.</string>
+
+    <!-- Share sheet -->
+    <string name="close">Close</string>
+    <string name="reading">Reading what you shared…</string>
+    <string name="read_failed">Pressed couldn\'t read what was shared.</string>
+    <string name="edit_intro">Long-press and drag to reorder. Rotate or remove pages with the buttons.</string>
+    <string name="drag_hint">Long-press a page, then drag it to move it.</string>
+    <string name="file_name">File name</string>
+    <string name="page_options">Page options</string>
+    <string name="sort_by_name">By name</string>
+    <string name="reverse">Reverse</string>
+    <string name="create_pdf">Create PDF</string>
+    <string name="creating">Creating your PDF…</string>
+    <string name="progress">Page %1$d of %2$d</string>
+    <string name="cancel">Cancel</string>
+    <string name="cancelling">Stopping…</string>
+    <string name="cancelled">Stopped. Your pages are as you left them.</string>
+    <string name="create_failed">Couldn\'t create the PDF. %1$s</string>
+    <string name="too_large">This is too large to convert on this phone. Try fewer pages or turn on Smaller file.</string>
+    <string name="went_wrong">Something went wrong (%1$s).</string>
+    <string name="back_to_edit">Back to editing</string>
+    <string name="password_on_save">password added when saved</string>
+    <string name="save_pdf">Save PDF</string>
+    <string name="save_as">Save as…</string>
+    <string name="save_to">Save to %1$s</string>
+    <string name="saving">Saving…</string>
+    <string name="not_saved">Not saved yet.</string>
+    <string name="save_failed">Couldn\'t save there. Try another location.</string>
+    <string name="quick_folder_lost">Pressed can\'t reach your quick save folder anymore. Choose where to save.</string>
+    <string name="saved_as">Saved \"%1$s\"</string>
+    <string name="open_pdf">Open</string>
+    <string name="share_pdf">Share</string>
+    <string name="done">Done</string>
+    <string name="no_viewer">No app on this phone can open PDFs.</string>
+    <string name="share_failed">Couldn\'t share the PDF.</string>
+    <string name="skipped">Skipped: %1$s</string>
+    <string name="office_skipped">Not included (office files): %1$s</string>
+    <string name="nothing_to_convert">Nothing was shared that Pressed can turn into a PDF.</string>
+    <string name="office_message">\"%1$s\" is an office document. Pressed can\'t convert those itself.\n\nOpen it in your document app (like Word or Google Docs), choose Print, then pick \"Save as PDF\" at the top of the print screen.</string>
+    <string name="open_in_doc_app">Open in document app</string>
+    <string name="no_doc_app">No app on this phone can open this file.</string>
+    <string name="web_intro">Web page: %1$s</string>
+    <string name="loading_page">Loading the page…</string>
+    <string name="web_hint">In the print screen, tap the printer name at the top, choose \"Save as PDF\", then tap the PDF button.</string>
+
+    <!-- Sort prompt -->
+    <string name="sort_prompt_title">Check the page order?</string>
+    <string name="sort_pages">Sort pages</string>
+    <string name="keep_order">Looks right</string>
+    <string name="dont_ask">Don\'t ask again</string>
+
+    <!-- Options -->
+    <string name="apply">Apply</string>
     <string name="page_size">Page size</string>
     <string name="letter">Letter</string>
     <string name="a4">A4</string>
-    <string name="choose_files">Choose files…</string>
-    <string name="supported">Works with photos, text, PDFs and web links. Office files (Word, Excel, PowerPoint) aren\'t supported yet.</string>
-    <string name="create_pdf">Create PDF</string>
-    <string name="save_pdf">Save PDF</string>
-    <string name="open_pdf">Open PDF</string>
-    <string name="share_pdf">Share PDF</string>
-    <string name="done">Done</string>
-    <string name="creating">Creating PDF…</string>
-    <string name="saving">Saving…</string>
-    <string name="loading_page">Loading the page…</string>
-    <string name="not_saved">Not saved yet. Tap Save PDF to choose a location.</string>
-    <string name="saved_as">Saved as \"%1$s\".</string>
-    <string name="save_failed">Couldn\'t save there. Tap Save PDF to try another location.</string>
-    <string name="web_hint">In the print screen, tap the printer name at the top and choose \"Save as PDF\", then tap the PDF button. Tap Done when you\'re finished.</string>
-    <string name="no_viewer">No app on this phone can open PDFs.</string>
-    <string name="share_failed">Couldn\'t share the PDF.</string>
-    <string name="sort_pages">Sort pages</string>
-    <string name="sort_prompt_title">Sort the pages first?</string>
-    <string name="sort_prompt_body">You shared %1$d files. Each one becomes pages in the PDF, in this order. Want to change the order before Pressed makes it?</string>
-    <string name="keep_order">Keep this order</string>
-    <string name="dont_ask">Don\'t ask again</string>
-    <string name="sort_hint">Use the arrows to move files up or down. The PDF follows this order, top to bottom.</string>
-    <string name="sort_by_name">Sort by name</string>
-    <string name="reverse">Reverse</string>
-    <string name="sort_done">Done sorting</string>
-    <string name="sort_done_create">Create PDF in this order</string>
-    <string name="move_up">Move up</string>
-    <string name="move_down">Move down</string>
-    <string name="ask_to_sort">Ask to sort pages when I share several files</string>
-    <string name="sorted_summary">%1$s\n\nPage order: %2$s</string>
+    <string name="photos">Photos</string>
+    <string name="fit_whole">Whole photo</string>
+    <string name="fit_fill">Fill page</string>
+    <string name="per_page">Photos per page</string>
+    <string name="margins">Margins</string>
+    <string name="margin_none">None</string>
+    <string name="margin_small">Small</string>
+    <string name="margin_normal">Normal</string>
+    <string name="smaller_file">Smaller file</string>
+    <string name="smaller_file_hint">Lowers photo quality a little, for email and upload limits.</string>
+    <string name="password">Password (optional)</string>
+    <string name="password_hint">Anyone opening the PDF will need it. Leave blank for none.</string>
+
+    <plurals name="pages">
+        <item quantity="one">1 page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="sort_prompt_body">
+        <item quantity="one">The PDF will have %d page in the order shown.</item>
+        <item quantity="other">The PDF will have %d pages in the order shown. Want to rearrange them first?</item>
+    </plurals>
+    <plurals name="preview_info">
+        <item quantity="one">%1$d page · %2$s</item>
+        <item quantity="other">%1$d pages · %2$s</item>
+    </plurals>
 </resources>

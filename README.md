@@ -6,23 +6,37 @@ An Android app that turns anything you share into a PDF. Share a photo, a
 few photos, a text file, some text, a PDF or a web link to **Pressed**, tap
 **Create PDF**, and choose where to save it.
 
-## What it handles
+## What it does
+
+Share photos, PDFs, text or a web link to **Pressed** (or pick them from the
+home screen). A sheet slides up over the app you shared from:
+
+1. **Arrange the pages.** Every photo and every page of a shared PDF shows as
+   a thumbnail. Long-press and drag to reorder, or use **By name** and
+   **Reverse**. Rotate or remove any page. (Screen reader users get "Move
+   earlier / later" actions.)
+2. **Rename it** and set **Page options**: Letter or A4, whole photo or fill
+   page, 1, 2 or 4 photos per page, margins, **Smaller file**, and an
+   optional **password**.
+3. **Create PDF.** Progress shows page by page, with a Cancel button.
+4. **Preview** the finished pages, then **Save** (one tap if a quick save
+   folder is set) or **Save as…**
+5. **Open** or **Share** the saved PDF. It's also listed under **Recent PDFs**
+   on the home screen.
+
+If you share several files without rearranging them, Pressed asks whether to
+check the order first. You can turn that off.
 
 | Shared | Result |
 | --- | --- |
-| Photos (one or many) | One page per photo, fitted to the page, landscape pages for landscape photos |
-| Text or text files | Wrapped into pages |
-| A single PDF | Saved as an exact copy |
-| PDFs mixed with other things | Combined into one PDF (pages are converted to images) |
+| Photos | Compressed as JPEG, fitted or cropped to the page, landscape pages for landscape photos |
+| PDFs | Pages copied in as they are, so text stays sharp. A lone PDF you don't change is saved exactly as it was |
+| Text or text files | Wrapped onto pages |
 | A web link | Opens Android's print screen, where you pick **Save as PDF** |
-| Word, Excel, PowerPoint | Not supported yet; Pressed explains how to print them from a document app |
+| Word, Excel, PowerPoint | **Open in document app** hands the file to Word, Docs or similar, where you can print to PDF |
 
-Page size is Letter or A4, set on the home screen or the share screen.
-
-When you share more than one file, Pressed asks whether to sort them first.
-The sorting screen shows each file with a thumbnail and up/down arrows, plus
-**Sort by name** and **Reverse**. You can also tap **Sort pages** any time
-before creating the PDF, and turn the question off on the home screen.
+The app uses Material 3 and takes its colors from your wallpaper on
+Android 12 and newer.
 
 ## Install it on your phone
 
@@ -54,7 +68,8 @@ Needs JDK 17 and the Android SDK. Minimum Android version: 8.0.
 
 ## Code layout
 
-- `ShareInput.kt` reads what was shared and sorts it into photos, PDFs and text.
-- `PdfBuilder.kt` draws everything into one PDF with Android's built-in PDF tools.
-- `ShareActivity.kt` is the screen that opens from the share menu.
-- `MainActivity.kt` is the home screen with the page size and a file picker.
+- `Importer.kt` reads what was shared and turns it into a list of pages.
+- `PdfMaker.kt` builds the PDF with [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) and adds passwords.
+- `PagesAdapter.kt` is the drag-to-reorder page grid; `ThumbLoader.kt` draws the thumbnails.
+- `ShareActivity.kt` is the bottom sheet that opens from the share menu.
+- `MainActivity.kt` is the home screen: pickers, recent PDFs and settings.

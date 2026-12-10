@@ -1,0 +1,10 @@
+<resources>
+    <color name="brand_primary">#FFB59C</color>
+    <color name="brand_on_primary">#5E1700</color>
+    <color name="brand_primary_container">#852400</color>
+    <color name="brand_on_primary_container">#FFDBCF</color>
+    <color name="brand_secondary">#B3C5F2</color>
+    <color name="brand_secondary_container">#33456B</color>
+    <color name="brand_on_secondary_container">#D9E2FF</color>
+    <color name="page_background">#FFFFFF</color>
+</resources>
