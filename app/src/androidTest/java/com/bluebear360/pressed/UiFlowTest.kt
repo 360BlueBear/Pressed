@@ -310,7 +310,8 @@ class UiFlowTest {
         assertTrue("A4 button shows as selected", find(res("size_a4")).isChecked)
         assertEquals(PageSize.A4, Prefs(ctx).pageSize)
         scrollTo("root", res("ask_sort")).click()
-        assertTrue(!Prefs(ctx).askToSort)
+        assertTrue("switch turns off", device.wait(Until.hasObject(res("ask_sort").checked(false)), 3_000))
+        assertTrue("setting saved", !Prefs(ctx).askToSort)
         shot("15-home-settings")
     }
 
