@@ -86,7 +86,7 @@ class ShareActivity : AppCompatActivity() {
 
     private val saveAs = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri == null) {
-            status.text = getString(R.string.not_saved)
+            say(getString(R.string.not_saved))
         } else {
             writeTo(uri, keepAccess = true)
         }
@@ -188,7 +188,7 @@ class ShareActivity : AppCompatActivity() {
         doneSection.visibility = if (newMode == Mode.DONE) View.VISIBLE else View.GONE
         webView.visibility = if (newMode == Mode.WEB) View.VISIBLE else View.GONE
         messageSection.visibility = if (newMode == Mode.MESSAGE) View.VISIBLE else View.GONE
-        if (message != null) status.text = message
+        if (message != null) say(message)
 
         secondary.visibility = View.GONE
         primary.visibility = View.VISIBLE
@@ -208,6 +208,12 @@ class ShareActivity : AppCompatActivity() {
             Mode.DONE, Mode.MESSAGE -> setPrimary(R.string.done) { dialog.dismiss() }
             Mode.WEB -> setPrimary(R.string.done) { dialog.dismiss() }
         }
+    }
+
+    /** Shows a line under the title, or hides it when there is nothing to say. */
+    private fun say(text: CharSequence) {
+        status.text = text
+        status.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun setPrimary(textRes: Int, action: () -> Unit) = setPrimary(getString(textRes), action)
@@ -269,7 +275,7 @@ class ShareActivity : AppCompatActivity() {
         val notes = mutableListOf<String>()
         if (result.office.isNotEmpty()) notes.add(getString(R.string.office_skipped, result.office.joinToString { it.name }))
         if (result.skipped.isNotEmpty()) notes.add(getString(R.string.skipped, result.skipped.joinToString()))
-        setMode(Mode.EDIT, notes.joinToString("\n").ifEmpty { getString(R.string.edit_intro) })
+        setMode(Mode.EDIT, notes.joinToString("\n"))
         updatePageCount()
     }
 
@@ -356,7 +362,7 @@ class ShareActivity : AppCompatActivity() {
                 .setTitle(R.string.sort_prompt_title)
                 .setMessage(resources.getQuantityString(R.plurals.sort_prompt_body, entries.size, entries.size))
                 .setPositiveButton(R.string.sort_pages) { _, _ ->
-                    status.text = getString(R.string.drag_hint)
+                    say(getString(R.string.drag_hint))
                     pagesList.smoothScrollToPosition(0)
                 }
                 .setNegativeButton(R.string.keep_order) { _, _ -> build() }
@@ -459,7 +465,7 @@ class ShareActivity : AppCompatActivity() {
     }
 
     private fun backToEdit() {
-        setMode(Mode.EDIT, getString(R.string.edit_intro))
+        setMode(Mode.EDIT, "")
     }
 
     // ---- Saving ----
@@ -495,7 +501,7 @@ class ShareActivity : AppCompatActivity() {
         val password = options.password
         primary.isEnabled = false
         secondary.isEnabled = false
-        status.text = getString(R.string.saving)
+        say(getString(R.string.saving))
         Thread {
             var locked: File? = null
             val ok = try {
@@ -520,7 +526,7 @@ class ShareActivity : AppCompatActivity() {
                 primary.isEnabled = true
                 secondary.isEnabled = true
                 if (!ok) {
-                    status.text = getString(R.string.save_failed)
+                    say(getString(R.string.save_failed))
                     return@post
                 }
                 if (keepAccess) {
@@ -610,7 +616,7 @@ class ShareActivity : AppCompatActivity() {
             .build()
         val printManager = getSystemService(PRINT_SERVICE) as PrintManager
         printManager.print(jobName, webView.createPrintDocumentAdapter(jobName), attributes)
-        status.text = getString(R.string.web_hint)
+        say(getString(R.string.web_hint))
         primary.visibility = View.VISIBLE
     }
 }

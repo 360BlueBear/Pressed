@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -53,6 +54,17 @@ class UiFlowTest {
             throw AssertionError("Not found on screen: $sel")
         }
 
+    /** Scrolls a list or page until something comes into view. */
+    private fun scrollTo(containerId: String, sel: BySelector, dir: Direction = Direction.DOWN): UiObject2 {
+        device.findObject(sel)?.let { return it }
+        val container = find(res(containerId))
+        repeat(8) {
+            container.scroll(dir, 0.6f)
+            device.findObject(sel)?.let { return it }
+        }
+        return find(sel, 2_000)
+    }
+
     private fun waitGone(sel: BySelector, timeout: Long = 20_000) {
         device.wait(Until.gone(sel), timeout)
     }
@@ -64,7 +76,7 @@ class UiFlowTest {
         Thread.sleep(400)
         val dir = File(ctx.getExternalFilesDir(null), "shots").apply { mkdirs() }
         val file = File(dir, "${System.currentTimeMillis()}-$name.png")
-        device.takeScreenshot(file, 0.4f, 80)
+        device.takeScreenshot(file, 0.45f, 80)
         // Copy out as the shell user, so the screenshots survive uninstall.
         device.executeShellCommand("mkdir -p /data/local/tmp/pressed-shots")
         device.executeShellCommand("cp ${file.absolutePath} /data/local/tmp/pressed-shots/")
@@ -123,9 +135,8 @@ class UiFlowTest {
         shot("02-editor")
 
         // Rotate the first page and remove the last.
-        device.findObjects(res("rotate")).first().click()
-        val deletes = device.findObjects(res("delete"))
-        deletes.last().click()
+        find(By.desc("Rotate page 1")).click()
+        scrollTo("pages", By.desc("Remove page 6")).click()
         assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("5 pages")), 5_000))
 
         // Reverse the order.
@@ -153,7 +164,7 @@ class UiFlowTest {
         shot("05-preview")
 
         // Swipe through the preview.
-        find(res("preview")).swipe(androidx.test.uiautomator.Direction.LEFT, 0.8f)
+        find(res("preview")).swipe(Direction.LEFT, 0.8f)
         shot("06-preview-swiped")
 
         // Save as… through Android's file picker.
@@ -184,7 +195,7 @@ class UiFlowTest {
         waitGone(res("done_section"), 5_000)
 
         openHome()
-        find(By.text(Pattern.compile(".*Test Pressed PDF.*")))
+        scrollTo("root", By.text(Pattern.compile(".*Test Pressed PDF.*")))
         shot("09-home-with-recent")
     }
 
@@ -270,7 +281,7 @@ class UiFlowTest {
     fun passwordOptionShowsInPreview() {
         share(Fixtures.photo(ctx, "Secret.jpg", 600, 800, Color.DKGRAY))
         find(res("options")).click()
-        find(res("password")).text = "1234"
+        scrollTo("options_scroll", res("password")).text = "1234"
         find(By.text(Pattern.compile("(?i)apply"))).click()
         assertTrue(find(res("options")).text.contains("Password"))
         find(res("primary")).click()
@@ -283,9 +294,9 @@ class UiFlowTest {
     @Test
     fun homeSettingsWork() {
         openHome()
-        find(res("size_a4")).click()
+        scrollTo("root", res("size_a4")).click()
         assertEquals(PageSize.A4, Prefs(ctx).pageSize)
-        find(res("ask_sort")).click()
+        scrollTo("root", res("ask_sort")).click()
         assertTrue(!Prefs(ctx).askToSort)
         shot("15-home-settings")
     }
@@ -293,6 +304,7 @@ class UiFlowTest {
     @Test
     fun webLinkOpensPrintScreen() {
         shareText("https://example.com")
+        find(res("primary")).click() // Create PDF
         // The page loads, then Android's print screen opens.
         val print = device.wait(Until.hasObject(By.pkg(Pattern.compile(".*printspooler.*"))), 45_000)
         shot("16-web-print")
