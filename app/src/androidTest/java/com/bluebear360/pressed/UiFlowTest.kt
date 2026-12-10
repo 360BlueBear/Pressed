@@ -69,6 +69,14 @@ class UiFlowTest {
         device.wait(Until.gone(sel), timeout)
     }
 
+    /** Waits until a view shows the given text; on failure saves a screenshot and says what it showed. */
+    private fun waitText(id: String, text: String, timeout: Long = 20_000) {
+        if (device.wait(Until.hasObject(By.res(pkg, id).text(text)), timeout)) return
+        shot("missing-$id")
+        val shown = device.findObject(res(id))?.text
+        throw AssertionError("Expected \"$text\" in $id, but it showed: $shown")
+    }
+
     private fun textOf(id: String) = find(res(id)).text ?: ""
 
     private fun shot(name: String) {
@@ -131,13 +139,13 @@ class UiFlowTest {
         share(*(photos + Fixtures.pdf(ctx, "Contract.pdf", 2)).toTypedArray())
 
         // Editor
-        assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("6 pages")), 20_000))
+        waitText("page_count", "6 pages")
         shot("02-editor")
 
         // Rotate the first page and remove the last.
         find(By.desc("Rotate page 1")).click()
         scrollTo("pages", By.desc("Remove page 6")).click()
-        assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("5 pages")), 5_000))
+        waitText("page_count", "5 pages", 5_000)
 
         // Reverse the order.
         find(res("reverse")).click()
@@ -205,7 +213,7 @@ class UiFlowTest {
             Fixtures.photo(ctx, "B.jpg", 600, 800, Color.BLUE),
             Fixtures.photo(ctx, "A.jpg", 600, 800, Color.RED),
         )
-        assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("2 pages")), 20_000))
+        waitText("page_count", "2 pages")
         find(res("primary")).click()
         find(By.text("Check the page order?"))
         shot("10-sort-prompt")
@@ -238,7 +246,7 @@ class UiFlowTest {
     fun singlePdfIsSavedUnchanged() {
         val src = Fixtures.pdf(ctx, "Original.pdf", 3)
         share(src)
-        assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("3 pages")), 20_000))
+        waitText("page_count", "3 pages")
         find(res("primary")).click()
         find(By.text(Pattern.compile("(?i)looks right"))).click()
         find(res("preview_section"), 60_000)
@@ -250,7 +258,7 @@ class UiFlowTest {
     @Test
     fun sharedTextBecomesPages() {
         shareText(Fixtures.longText(80))
-        assertTrue(device.wait(Until.hasObject(By.res(pkg, "page_count").text("1 page")), 20_000))
+        waitText("page_count", "1 page")
         find(res("primary")).click()
         find(res("preview_section"), 60_000)
         val pages = textOf("status").substringBefore(" ").toInt()
@@ -294,7 +302,12 @@ class UiFlowTest {
     @Test
     fun homeSettingsWork() {
         openHome()
-        scrollTo("root", res("size_a4")).click()
+        shot("15a-home-before")
+        val a4 = scrollTo("root", res("size_a4"))
+        a4.click()
+        device.wait(Until.hasObject(res("size_a4").checked(true)), 3_000)
+        shot("15b-home-after-a4")
+        assertTrue("A4 button shows as selected", find(res("size_a4")).isChecked)
         assertEquals(PageSize.A4, Prefs(ctx).pageSize)
         scrollTo("root", res("ask_sort")).click()
         assertTrue(!Prefs(ctx).askToSort)
