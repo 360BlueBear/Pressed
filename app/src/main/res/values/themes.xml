@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.Pressed" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/navy</item>
+        <item name="android:colorPrimaryDark">@color/navy</item>
+        <item name="android:colorAccent">@color/orange</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:buttonStyle">@android:style/Widget.Material.Button.Colored</item>
+    </style>
+</resources>
