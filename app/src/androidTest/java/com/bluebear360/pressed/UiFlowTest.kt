@@ -316,13 +316,98 @@ class UiFlowTest {
     }
 
     @Test
-    fun webLinkOpensPrintScreen() {
+    fun webPageBecomesPdfPages() {
         shareText("https://example.com")
-        find(res("primary")).click() // Create PDF
-        // The page loads, then Android's print screen opens.
-        val print = device.wait(Until.hasObject(By.pkg(Pattern.compile(".*printspooler.*"))), 45_000)
-        shot("16-web-print")
-        assertTrue("print screen opened", print)
-        device.pressBack()
+        // The page loads in the sheet, then its pages appear in the editor.
+        find(res("web"))
+        shot("16a-web-loading")
+        val count = device.wait(Until.findObject(By.res(pkg, "page_count").textContains("page")), 60_000)
+        if (count == null) {
+            shot("16x-web-failed")
+            throw AssertionError("Web page didn't turn into pages. Status: ${device.findObject(res("status"))?.text}")
+        }
+        shot("16b-web-editor")
+        find(res("primary")).click()
+        find(res("preview_section"), 60_000)
+        shot("16c-web-preview")
+        closeSheet()
+    }
+
+    @Test
+    fun printToPressedPrinter() {
+        // Make sure the print service is switched on.
+        device.executeShellCommand("settings put secure disabled_print_services \"\"")
+        val source = Fixtures.fileOf(Fixtures.pdf(ctx, "Printed doc.pdf", 2))
+
+        val scenario = androidx.test.core.app.ActivityScenario.launch(MainActivity::class.java)
+        scenario.onActivity { activity ->
+            val manager = activity.getSystemService(android.print.PrintManager::class.java)
+            manager.print("Printed doc", object : android.print.PrintDocumentAdapter() {
+                override fun onLayout(
+                    old: android.print.PrintAttributes?,
+                    new: android.print.PrintAttributes?,
+                    cancel: android.os.CancellationSignal?,
+                    callback: LayoutResultCallback,
+                    extras: android.os.Bundle?,
+                ) {
+                    callback.onLayoutFinished(
+                        android.print.PrintDocumentInfo.Builder("Printed doc.pdf")
+                            .setContentType(android.print.PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                            .setPageCount(2)
+                            .build(),
+                        true,
+                    )
+                }
+
+                override fun onWrite(
+                    pages: Array<out android.print.PageRange>?,
+                    destination: android.os.ParcelFileDescriptor,
+                    cancel: android.os.CancellationSignal?,
+                    callback: WriteResultCallback,
+                ) {
+                    java.io.FileOutputStream(destination.fileDescriptor).use { out ->
+                        source.inputStream().use { it.copyTo(out) }
+                    }
+                    callback.onWriteFinished(arrayOf(android.print.PageRange.ALL_PAGES))
+                }
+            }, null)
+        }
+
+        // Android's print screen: pick the Pressed printer.
+        val spooler = "com.android.printspooler"
+        val spinner = device.wait(Until.findObject(By.res(spooler, "destination_spinner")), 20_000)
+            ?: run { shot("17x-no-print-screen"); throw AssertionError("Print screen didn't open") }
+        shot("17a-print-screen")
+        spinner.click()
+        var pressed = device.wait(Until.findObject(By.text("Pressed")), 8_000)
+        if (pressed == null) {
+            device.findObject(By.text(Pattern.compile("(?i)all printers.*")))?.click()
+            pressed = device.wait(Until.findObject(By.text("Pressed")), 15_000)
+        }
+        shot("17b-printer-list")
+        assertNotNull("Pressed is listed as a printer", pressed)
+        pressed!!.click()
+        Thread.sleep(2_000)
+        shot("17c-pressed-selected")
+
+        val printButton = device.wait(Until.findObject(By.res(spooler, "print_button")), 15_000)
+        assertNotNull("print button", printButton)
+        printButton!!.click()
+        // A first-time notice about the print service may appear.
+        device.wait(Until.findObject(By.text(Pattern.compile("(?i)^ok$"))), 3_000)?.click()
+
+        // The printer saves the PDF and adds it to Recent PDFs.
+        val deadline = System.currentTimeMillis() + 45_000
+        while (Prefs(ctx).recents().isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(500)
+        shot("17d-after-print")
+        val recents = Prefs(ctx).recents()
+        assertEquals("one PDF saved", 1, recents.size)
+        assertTrue(recents[0].name, recents[0].name.startsWith("Printed doc"))
+        ctx.contentResolver.openInputStream(Uri.parse(recents[0].uri))!!.use {
+            val head = ByteArray(5)
+            it.read(head)
+            assertEquals("%PDF-", String(head))
+        }
+        scenario.close()
     }
 }

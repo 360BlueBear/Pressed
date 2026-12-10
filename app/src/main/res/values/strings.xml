@@ -107,4 +107,22 @@
         <item quantity="one">%1$d page · %2$s</item>
         <item quantity="other">%1$d pages · %2$s</item>
     </plurals>
+
+    <!-- Web pages -->
+    <string name="loading_page_url">Loading %1$s…</string>
+    <string name="making_web_pdf">Turning the page into a PDF…</string>
+
+    <!-- Printer -->
+    <string name="printer_name">Pressed</string>
+    <string name="printer_description">Saves a PDF you can edit and share</string>
+    <string name="print_failed">Pressed couldn\'t save this PDF.</string>
+    <string name="channel_saved">Saved PDFs</string>
+    <string name="printed_title">PDF saved</string>
+    <string name="printed_text">%1$s · %2$s</string>
+    <string name="printed_toast">Saved %1$s to %2$s</string>
+    <string name="edit_pages">Edit pages</string>
+    <string name="print_card_title">Print to Pressed</string>
+    <string name="print_card_body">In any app\'s Print menu, choose Pressed as the printer. The PDF is saved to your quick save folder, or Downloads/Pressed, and a notification lets you open, edit or share it.</string>
+    <string name="print_settings">Print settings</string>
+    <string name="allow_notifications">Allow notifications</string>
 </resources>

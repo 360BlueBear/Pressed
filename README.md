@@ -32,8 +32,18 @@ check the order first. You can turn that off.
 | Photos | Compressed as JPEG, fitted or cropped to the page, landscape pages for landscape photos |
 | PDFs | Pages copied in as they are, so text stays sharp. A lone PDF you don't change is saved exactly as it was |
 | Text or text files | Wrapped onto pages |
-| A web link | Opens Android's print screen, where you pick **Save as PDF** |
+| A web link | Loads the page and turns it straight into PDF pages in the editor (falls back to Android's print screen on phones that don't allow that) |
 | Word, Excel, PowerPoint | **Open in document app** hands the file to Word, Docs or similar, where you can print to PDF |
+
+## Print to Pressed
+
+Pressed also shows up as a printer. In any app's **Print** menu, tap the
+printer name at the top and choose **Pressed**, then tap the print button.
+The PDF is saved to your quick save folder (or **Downloads/Pressed**), and a
+notification lets you open it, **Edit pages** in Pressed, or share it. Allow
+notifications from the home screen to get that notification; otherwise a
+short message says where the PDF went. If Pressed isn't listed, check
+**Settings › Connected devices › Printing** (the home screen has a shortcut).
 
 The app uses Material 3 and takes its colors from your wallpaper on
 Android 12 and newer.
@@ -72,4 +82,6 @@ Needs JDK 17 and the Android SDK. Minimum Android version: 8.0.
 - `PdfMaker.kt` builds the PDF with [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) and adds passwords.
 - `PagesAdapter.kt` is the drag-to-reorder page grid; `ThumbLoader.kt` draws the thumbnails.
 - `ShareActivity.kt` is the bottom sheet that opens from the share menu.
+- `PressedPrintService.kt` is the Pressed printer; `Saver.kt` saves its PDFs and posts the notification.
+- `android/print/PdfPrinter.kt` turns a loaded web page into a PDF without the print screen.
 - `MainActivity.kt` is the home screen: pickers, recent PDFs and settings.

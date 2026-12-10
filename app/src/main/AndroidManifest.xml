@@ -3,6 +3,8 @@
 
     <!-- Only used to load web pages that are shared as links. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tells you when a PDF printed to Pressed has been saved. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".PressedApp"
@@ -50,5 +52,30 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <!-- "Pressed" in every app's Print menu. -->
+        <service
+            android:name=".PressedPrintService"
+            android:exported="true"
+            android:label="@string/printer_name"
+            android:permission="android.permission.BIND_PRINT_SERVICE">
+            <intent-filter>
+                <action android:name="android.printservice.PrintService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.printservice"
+                android:resource="@xml/print_service" />
+        </service>
+
+        <!-- Lets older phones open PDFs saved inside Pressed's own folder. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

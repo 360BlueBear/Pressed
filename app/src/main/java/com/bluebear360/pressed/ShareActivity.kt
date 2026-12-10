@@ -241,9 +241,7 @@ class ShareActivity : AppCompatActivity() {
 
         val url = result.webUrl
         if (url != null) {
-            setMode(Mode.EDIT, getString(R.string.web_intro, url))
-            editor.visibility = View.GONE
-            setPrimary(R.string.create_pdf) { printWebPage(url) }
+            loadWebPage(url)
             return
         }
 
@@ -262,6 +260,10 @@ class ShareActivity : AppCompatActivity() {
             return
         }
 
+        showEditor(result)
+    }
+
+    private fun showEditor(result: Imported) {
         entries.clear()
         entries.addAll(result.entries)
         val thumbPx = (128 * resources.displayMetrics.density).toInt()
@@ -587,36 +589,84 @@ class ShareActivity : AppCompatActivity() {
 
     // ---- Web pages ----
 
+    private var webUrl: String = ""
+    private var webDone = false
+
+    /** Loads the page in the sheet, then turns it into PDF pages for the editor. */
     @SuppressLint("SetJavaScriptEnabled")
-    private fun printWebPage(url: String) {
-        setMode(Mode.WEB, getString(R.string.loading_page))
+    private fun loadWebPage(url: String) {
+        webUrl = url
+        setMode(Mode.WEB, getString(R.string.loading_page_url, url))
         primary.visibility = View.GONE
         webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, finishedUrl: String?) {
-                if (printStarted) return
+                if (webDone) return
                 // Pages often finish loading more than once; wait for it to settle.
-                main.removeCallbacksAndMessages(null)
-                main.postDelayed({ launchPrint() }, 1500)
+                main.removeCallbacks(renderWeb)
+                main.postDelayed(renderWeb, 1500)
             }
         }
-        webView.layoutParams = webView.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
         webView.loadUrl(url)
+        // Some pages never report that they finished; don't wait forever.
+        main.postDelayed(renderWeb, 25_000)
     }
 
-    private fun launchPrint() {
+    private val renderWeb = Runnable { renderWebPage() }
+
+    private fun renderWebPage() {
+        if (webDone || isFinishing || isDestroyed) return
+        webDone = true
+        main.removeCallbacks(renderWeb)
+        say(getString(R.string.making_web_pdf))
+
+        val title = webView.title?.takeIf { it.isNotBlank() && !it.startsWith("http") }
+        val name = title ?: Uri.parse(webUrl).host ?: "Web page"
+        val out = File(cacheDir, "src-web-${System.nanoTime()}.pdf")
+        val adapter = webView.createPrintDocumentAdapter(name)
+        try {
+            android.print.PdfPrinter.write(adapter, printAttributes(), out) { ok ->
+                if (isFinishing || isDestroyed) return@write
+                val pages = if (ok) countPages(out) else 0
+                if (pages > 0) {
+                    val file = out
+                    val list = (0 until pages).map { PageEntry.PdfPage(System.nanoTime() + it, name, file, it, pages) }
+                    val result = Imported(list, null, emptyList(), emptyList(), Importer.fileStem(title ?: imported?.suggestedName), file)
+                    imported = result
+                    fileName.setText(result.suggestedName)
+                    showEditor(result)
+                } else {
+                    out.delete()
+                    fallBackToPrintScreen()
+                }
+            }
+        } catch (e: Throwable) {
+            // This phone doesn't allow making the PDF directly.
+            out.delete()
+            fallBackToPrintScreen()
+        }
+    }
+
+    private fun printAttributes(): PrintAttributes = PrintAttributes.Builder()
+        .setMediaSize(
+            if (options.pageSize == PageSize.A4) PrintAttributes.MediaSize.ISO_A4
+            else PrintAttributes.MediaSize.NA_LETTER
+        )
+        .setResolution(PrintAttributes.Resolution("pdf", "PDF", 300, 300))
+        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+        .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+        .build()
+
+    /** Older route: Android's print screen, where the person picks "Save as PDF". */
+    private fun fallBackToPrintScreen() {
         if (printStarted || isFinishing || isDestroyed) return
         printStarted = true
         val jobName = currentName().removeSuffix(".pdf")
-        val attributes = PrintAttributes.Builder()
-            .setMediaSize(
-                if (options.pageSize == PageSize.A4) PrintAttributes.MediaSize.ISO_A4
-                else PrintAttributes.MediaSize.NA_LETTER
-            )
-            .build()
         val printManager = getSystemService(PRINT_SERVICE) as PrintManager
-        printManager.print(jobName, webView.createPrintDocumentAdapter(jobName), attributes)
+        printManager.print(jobName, webView.createPrintDocumentAdapter(jobName), printAttributes())
         say(getString(R.string.web_hint))
+        setPrimary(R.string.done) { dialog.dismiss() }
         primary.visibility = View.VISIBLE
     }
 }
