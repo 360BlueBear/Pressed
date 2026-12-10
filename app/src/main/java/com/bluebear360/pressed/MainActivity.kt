@@ -26,7 +26,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: Prefs
 
-    private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { uris ->
+    private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) openEditor(uris)
     }
 

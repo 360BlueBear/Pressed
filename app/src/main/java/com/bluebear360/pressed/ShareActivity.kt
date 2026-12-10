@@ -138,9 +138,9 @@ class ShareActivity : AppCompatActivity() {
         thumbs.shutdown()
         webView.destroy()
         if (dialog.isShowing) dialog.dismiss()
-        // Clean up copies of shared files.
-        cacheDir.listFiles()?.filter { it.name.startsWith("src-") || it.name.startsWith("out-") || it.name.startsWith("locked-") }
-            ?.forEach { it.delete() }
+        // Clean up this screen's own copies of shared files.
+        imported?.entries?.filterIsInstance<PageEntry.PdfPage>()?.map { it.file }?.distinct()?.forEach { it.delete() }
+        output?.delete()
         super.onDestroy()
     }
 
