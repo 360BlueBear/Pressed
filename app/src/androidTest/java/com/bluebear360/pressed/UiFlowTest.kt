@@ -92,6 +92,12 @@ class UiFlowTest {
     }
 
     private fun share(vararg uris: Uri) {
+        launchShare(*uris)
+        // If something closed the sheet as it opened, open it once more.
+        if (!device.wait(Until.hasObject(res("close")), 10_000)) launchShare(*uris)
+    }
+
+    private fun launchShare(vararg uris: Uri) {
         val intent = Intent(ctx, ShareActivity::class.java).apply {
             if (uris.size == 1) {
                 action = Intent.ACTION_SEND
@@ -409,5 +415,7 @@ class UiFlowTest {
             assertEquals("%PDF-", String(head))
         }
         scenario.close()
+        device.waitForIdle(3_000)
+        Thread.sleep(1_000)
     }
 }
