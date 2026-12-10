@@ -86,7 +86,7 @@ class ShareActivity : AppCompatActivity() {
 
     private val saveAs = registerForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri == null) {
-            status.text = getString(R.string.not_saved)
+            say(getString(R.string.not_saved))
         } else {
             writeTo(uri, keepAccess = true)
         }
@@ -138,9 +138,9 @@ class ShareActivity : AppCompatActivity() {
         thumbs.shutdown()
         webView.destroy()
         if (dialog.isShowing) dialog.dismiss()
-        // Clean up copies of shared files.
-        cacheDir.listFiles()?.filter { it.name.startsWith("src-") || it.name.startsWith("out-") || it.name.startsWith("locked-") }
-            ?.forEach { it.delete() }
+        // Clean up this screen's own copies of shared files.
+        imported?.entries?.filterIsInstance<PageEntry.PdfPage>()?.map { it.file }?.distinct()?.forEach { it.delete() }
+        output?.delete()
         super.onDestroy()
     }
 
@@ -188,7 +188,7 @@ class ShareActivity : AppCompatActivity() {
         doneSection.visibility = if (newMode == Mode.DONE) View.VISIBLE else View.GONE
         webView.visibility = if (newMode == Mode.WEB) View.VISIBLE else View.GONE
         messageSection.visibility = if (newMode == Mode.MESSAGE) View.VISIBLE else View.GONE
-        if (message != null) status.text = message
+        if (message != null) say(message)
 
         secondary.visibility = View.GONE
         primary.visibility = View.VISIBLE
@@ -208,6 +208,12 @@ class ShareActivity : AppCompatActivity() {
             Mode.DONE, Mode.MESSAGE -> setPrimary(R.string.done) { dialog.dismiss() }
             Mode.WEB -> setPrimary(R.string.done) { dialog.dismiss() }
         }
+    }
+
+    /** Shows a line under the title, or hides it when there is nothing to say. */
+    private fun say(text: CharSequence) {
+        status.text = text
+        status.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun setPrimary(textRes: Int, action: () -> Unit) = setPrimary(getString(textRes), action)
@@ -235,9 +241,7 @@ class ShareActivity : AppCompatActivity() {
 
         val url = result.webUrl
         if (url != null) {
-            setMode(Mode.EDIT, getString(R.string.web_intro, url))
-            editor.visibility = View.GONE
-            setPrimary(R.string.create_pdf) { printWebPage(url) }
+            loadWebPage(url)
             return
         }
 
@@ -256,6 +260,10 @@ class ShareActivity : AppCompatActivity() {
             return
         }
 
+        showEditor(result)
+    }
+
+    private fun showEditor(result: Imported) {
         entries.clear()
         entries.addAll(result.entries)
         val thumbPx = (128 * resources.displayMetrics.density).toInt()
@@ -269,7 +277,7 @@ class ShareActivity : AppCompatActivity() {
         val notes = mutableListOf<String>()
         if (result.office.isNotEmpty()) notes.add(getString(R.string.office_skipped, result.office.joinToString { it.name }))
         if (result.skipped.isNotEmpty()) notes.add(getString(R.string.skipped, result.skipped.joinToString()))
-        setMode(Mode.EDIT, notes.joinToString("\n").ifEmpty { getString(R.string.edit_intro) })
+        setMode(Mode.EDIT, notes.joinToString("\n"))
         updatePageCount()
     }
 
@@ -356,7 +364,7 @@ class ShareActivity : AppCompatActivity() {
                 .setTitle(R.string.sort_prompt_title)
                 .setMessage(resources.getQuantityString(R.plurals.sort_prompt_body, entries.size, entries.size))
                 .setPositiveButton(R.string.sort_pages) { _, _ ->
-                    status.text = getString(R.string.drag_hint)
+                    say(getString(R.string.drag_hint))
                     pagesList.smoothScrollToPosition(0)
                 }
                 .setNegativeButton(R.string.keep_order) { _, _ -> build() }
@@ -459,7 +467,7 @@ class ShareActivity : AppCompatActivity() {
     }
 
     private fun backToEdit() {
-        setMode(Mode.EDIT, getString(R.string.edit_intro))
+        setMode(Mode.EDIT, "")
     }
 
     // ---- Saving ----
@@ -495,7 +503,7 @@ class ShareActivity : AppCompatActivity() {
         val password = options.password
         primary.isEnabled = false
         secondary.isEnabled = false
-        status.text = getString(R.string.saving)
+        say(getString(R.string.saving))
         Thread {
             var locked: File? = null
             val ok = try {
@@ -520,7 +528,7 @@ class ShareActivity : AppCompatActivity() {
                 primary.isEnabled = true
                 secondary.isEnabled = true
                 if (!ok) {
-                    status.text = getString(R.string.save_failed)
+                    say(getString(R.string.save_failed))
                     return@post
                 }
                 if (keepAccess) {
@@ -581,36 +589,84 @@ class ShareActivity : AppCompatActivity() {
 
     // ---- Web pages ----
 
+    private var webUrl: String = ""
+    private var webDone = false
+
+    /** Loads the page in the sheet, then turns it into PDF pages for the editor. */
     @SuppressLint("SetJavaScriptEnabled")
-    private fun printWebPage(url: String) {
-        setMode(Mode.WEB, getString(R.string.loading_page))
+    private fun loadWebPage(url: String) {
+        webUrl = url
+        setMode(Mode.WEB, getString(R.string.loading_page_url, url))
         primary.visibility = View.GONE
         webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, finishedUrl: String?) {
-                if (printStarted) return
+                if (webDone) return
                 // Pages often finish loading more than once; wait for it to settle.
-                main.removeCallbacksAndMessages(null)
-                main.postDelayed({ launchPrint() }, 1500)
+                main.removeCallbacks(renderWeb)
+                main.postDelayed(renderWeb, 1500)
             }
         }
-        webView.layoutParams = webView.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
         webView.loadUrl(url)
+        // Some pages never report that they finished; don't wait forever.
+        main.postDelayed(renderWeb, 25_000)
     }
 
-    private fun launchPrint() {
+    private val renderWeb = Runnable { renderWebPage() }
+
+    private fun renderWebPage() {
+        if (webDone || isFinishing || isDestroyed) return
+        webDone = true
+        main.removeCallbacks(renderWeb)
+        say(getString(R.string.making_web_pdf))
+
+        val title = webView.title?.takeIf { it.isNotBlank() && !it.startsWith("http") }
+        val name = title ?: Uri.parse(webUrl).host ?: "Web page"
+        val out = File(cacheDir, "src-web-${System.nanoTime()}.pdf")
+        val adapter = webView.createPrintDocumentAdapter(name)
+        try {
+            android.print.PdfPrinter.write(adapter, printAttributes(), out) { ok ->
+                if (isFinishing || isDestroyed) return@write
+                val pages = if (ok) countPages(out) else 0
+                if (pages > 0) {
+                    val file = out
+                    val list = (0 until pages).map { PageEntry.PdfPage(System.nanoTime() + it, name, file, it, pages) }
+                    val result = Imported(list, null, emptyList(), emptyList(), Importer.fileStem(title ?: imported?.suggestedName), file)
+                    imported = result
+                    fileName.setText(result.suggestedName)
+                    showEditor(result)
+                } else {
+                    out.delete()
+                    fallBackToPrintScreen()
+                }
+            }
+        } catch (e: Throwable) {
+            // This phone doesn't allow making the PDF directly.
+            out.delete()
+            fallBackToPrintScreen()
+        }
+    }
+
+    private fun printAttributes(): PrintAttributes = PrintAttributes.Builder()
+        .setMediaSize(
+            if (options.pageSize == PageSize.A4) PrintAttributes.MediaSize.ISO_A4
+            else PrintAttributes.MediaSize.NA_LETTER
+        )
+        .setResolution(PrintAttributes.Resolution("pdf", "PDF", 300, 300))
+        .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+        .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+        .build()
+
+    /** Older route: Android's print screen, where the person picks "Save as PDF". */
+    private fun fallBackToPrintScreen() {
         if (printStarted || isFinishing || isDestroyed) return
         printStarted = true
         val jobName = currentName().removeSuffix(".pdf")
-        val attributes = PrintAttributes.Builder()
-            .setMediaSize(
-                if (options.pageSize == PageSize.A4) PrintAttributes.MediaSize.ISO_A4
-                else PrintAttributes.MediaSize.NA_LETTER
-            )
-            .build()
         val printManager = getSystemService(PRINT_SERVICE) as PrintManager
-        printManager.print(jobName, webView.createPrintDocumentAdapter(jobName), attributes)
-        status.text = getString(R.string.web_hint)
+        printManager.print(jobName, webView.createPrintDocumentAdapter(jobName), printAttributes())
+        say(getString(R.string.web_hint))
+        setPrimary(R.string.done) { dialog.dismiss() }
         primary.visibility = View.VISIBLE
     }
 }

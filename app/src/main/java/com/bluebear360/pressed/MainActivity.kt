@@ -1,9 +1,12 @@
 package com.bluebear360.pressed
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.DocumentsContract
+import android.provider.Settings
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -26,12 +29,16 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: Prefs
 
-    private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { uris ->
+    private val pickPhotos = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         if (uris.isNotEmpty()) openEditor(uris)
     }
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) openEditor(uris)
+    }
+
+    private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        showSettings()
     }
 
     private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -57,6 +64,16 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.pick_files).setOnClickListener {
             pickFiles.launch(arrayOf("image/*", "application/pdf", "text/*"))
+        }
+        findViewById<MaterialButton>(R.id.allow_notifications).setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        findViewById<MaterialButton>(R.id.print_settings).setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_PRINT_SETTINGS))
+            } catch (e: Exception) {
+                Toast.makeText(this, R.string.print_card_body, Toast.LENGTH_LONG).show()
+            }
         }
         findViewById<MaterialButton>(R.id.quick_folder_choose).setOnClickListener { pickFolder.launch(null) }
         findViewById<MaterialButton>(R.id.quick_folder_clear).setOnClickListener {
@@ -106,6 +123,9 @@ class MainActivity : AppCompatActivity() {
             isChecked = prefs.askToSort
             setOnCheckedChangeListener { _, checked -> prefs.askToSort = checked }
         }
+
+        findViewById<View>(R.id.allow_notifications).visibility =
+            if (Saver.canNotify(this)) View.GONE else View.VISIBLE
 
         val folderName = prefs.quickFolderName
         val hasFolder = prefs.quickFolder != null
